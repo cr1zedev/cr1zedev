@@ -14,7 +14,7 @@ I'm cr1zed, a self-taught Roblox programmer who specializes in optimization and 
 <br>
 
 <p align="left">
-  <img src="https://github-readme-stats.vercel.app/api?username=cr1zedev&show_icons=true&theme=catppuccin_mocha&hide_border=true&bg_color=1E1E2E&title_color=CBA6F7&text_color=CDD6F4&icon_color=89B4FA" height="165">
+  
   <img src="https://github-readme-streak-stats.herokuapp.com/?user=cr1zedev&hide_border=true&background=1E1E2E&border=313244&stroke=CBA6F7&ring=CBA6F7&fire=FAB387&currStreakLabel=CBA6F7&sideNums=CDD6F4&currStreakNum=CDD6F4&dates=9399B2&sideLabels=CDD6F4" height="165">
 </p>
 
