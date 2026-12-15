@@ -1,0 +1,1771 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>portfolio</title>
+    <script>
+      (function () {
+        var t = "system";
+        try {
+          t = localStorage.getItem("theme") || "system";
+        } catch (e) {}
+        if (t === "system")
+          t = matchMedia("(prefers-color-scheme: dark)").matches
+            ? "dark"
+            : "light";
+        document.documentElement.dataset.theme = t;
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=VT323&family=M+PLUS+Rounded+1c:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: light;
+        --page: #ececf0;
+        --desk: #f8f8fa;
+        --win: #ffffff;
+        --soft: #f3f3f6;
+        --line: #b9b9c6;
+        --strong: #8d8d9d;
+        --ink: #25252d;
+        --muted: #6b6b78;
+        --bar-a: #dedee6;
+        --bar-b: #f1f1f5;
+        --shadow: rgba(60, 60, 90, 0.13);
+        --pixel: "VT323", ui-monospace, monospace;
+        --body: "M PLUS Rounded 1c", system-ui, sans-serif;
+      }
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --page: #0e0e11;
+        --desk: #17171b;
+        --win: #202026;
+        --soft: #2a2a32;
+        --line: #4a4a57;
+        --strong: #72727f;
+        --ink: #ececf2;
+        --muted: #a3a3b0;
+        --bar-a: #383843;
+        --bar-b: #2b2b34;
+        --shadow: rgba(0, 0, 0, 0.45);
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        background: var(--page);
+        color: var(--ink);
+        font: 15px/1.55 var(--body);
+        min-height: 100vh;
+      }
+      button,
+      a {
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        background: none;
+        border: 0;
+        cursor: pointer;
+      }
+      :focus-visible {
+        outline: 2px solid var(--ink);
+        outline-offset: 2px;
+      }
+      svg.px {
+        display: block;
+        fill: currentColor;
+        shape-rendering: crispEdges;
+      }
+
+      .frame {
+        height: 100vh;
+        height: 100dvh;
+        min-height: 620px;
+        display: flex;
+        flex-direction: column;
+      }
+      .desktop {
+        position: relative;
+        flex: 1;
+        min-height: 0;
+        overflow: hidden;
+        background: var(--desk);
+      }
+
+      .icons {
+        position: absolute;
+        inset: 14px auto 14px 10px;
+        width: 90px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 14px;
+      }
+      .icon {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        font-family: var(--pixel);
+        font-size: 18px;
+        color: var(--muted);
+      }
+      .icon svg {
+        width: 40px;
+        height: 40px;
+      }
+      .icon span {
+        background: var(--win);
+        padding: 0 5px;
+        color: var(--ink);
+        max-width: 96px;
+        text-align: center;
+        line-height: 1.1;
+      }
+      .icon:hover svg {
+        color: var(--ink);
+      }
+      .icon[data-open="settings"] {
+        margin-top: auto;
+      }
+
+      .win {
+        position: absolute;
+        display: flex;
+        flex-direction: column;
+        background: var(--win);
+        border: 2px solid var(--strong);
+        box-shadow: 6px 6px 0 var(--shadow);
+      }
+      .win.closed,
+      .win.min {
+        display: none !important;
+      }
+      .bar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 5px 7px 5px 10px;
+        background: var(--soft);
+        border-bottom: 2px solid var(--line);
+        font-family: var(--pixel);
+        font-size: 20px;
+        user-select: none;
+        touch-action: none;
+        cursor: grab;
+      }
+      .win.focus .bar {
+        background:
+          repeating-linear-gradient(var(--line) 0 2px, transparent 2px 4px) 0
+            50%/100% 14px no-repeat,
+          var(--win);
+      }
+      .bar svg {
+        width: 18px;
+        height: 18px;
+      }
+      .bar svg,
+      .bar h2,
+      .ctl {
+        position: relative;
+        outline: 4px solid var(--win);
+        background: var(--win);
+      }
+      .bar h2 {
+        font: inherit;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        padding: 0 4px;
+        margin-right: auto;
+      }
+      .win:not(.focus) .bar svg,
+      .win:not(.focus) .bar h2 {
+        outline-color: var(--soft);
+        background: var(--soft);
+      }
+      .ctl {
+        width: 22px;
+        height: 20px;
+        background: var(--win);
+        border: 1px solid var(--strong);
+        line-height: 1;
+        font-family: var(--pixel);
+      }
+      .ctl:hover {
+        background: var(--soft);
+      }
+      .body {
+        padding: 18px;
+        overflow: auto;
+        flex: 1;
+        min-height: 0;
+      }
+
+      #about {
+        left: 112px;
+        top: 16px;
+        width: 350px;
+        bottom: 246px;
+      }
+      #links {
+        left: 112px;
+        width: 350px;
+        bottom: 16px;
+        height: 214px;
+      }
+      #links .body {
+        padding: 12px 14px;
+      }
+      #links .row {
+        padding: 5px 12px;
+        margin-bottom: 6px;
+      }
+      #links .row:last-child {
+        margin-bottom: 0;
+      }
+      #works {
+        left: 484px;
+        top: 16px;
+        right: 18px;
+        bottom: 16px;
+      }
+      #settings {
+        left: calc(50% - 170px);
+        top: 22%;
+        width: 340px;
+      }
+      #music {
+        left: calc(50% - 190px);
+        top: 20%;
+        width: 380px;
+        max-height: 70%;
+      }
+      #ytPlayer {
+        position: fixed;
+        left: -400px;
+        top: 0;
+        width: 200px;
+        height: 200px;
+      }
+      #songs {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 6px;
+      }
+      .song {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px 10px;
+        padding: 4px 10px 4px 4px;
+        border: 2px solid var(--line);
+        background: var(--soft);
+        cursor: pointer;
+      }
+      .song:hover {
+        border-color: var(--ink);
+      }
+      .song.on {
+        background: var(--bar-a);
+        border-color: var(--ink);
+      }
+      .cover {
+        position: relative;
+        width: 40px;
+        height: 40px;
+        flex: none;
+      }
+      .cover img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      .play {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        background: rgba(0, 0, 0, 0.45);
+        color: #fff;
+        font-size: 13px;
+      }
+      .meta {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        flex: 1;
+        line-height: 1.3;
+      }
+      .meta b {
+        font: 400 19px var(--pixel);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .meta small {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .len {
+        font-family: var(--pixel);
+        font-size: 17px;
+        color: var(--muted);
+        white-space: nowrap;
+      }
+      .seek {
+        flex-basis: 100%;
+        margin: 2px 6px 4px;
+      }
+      .music-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 8px;
+      }
+      .music-head h4 {
+        margin: 0;
+      }
+      .vol {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-family: var(--pixel);
+        font-size: 17px;
+        color: var(--muted);
+      }
+      .vol input {
+        width: 110px;
+      }
+      input[type="range"] {
+        -webkit-appearance: none;
+        appearance: none;
+        background: transparent;
+        height: 16px;
+        cursor: pointer;
+      }
+      input[type="range"]::-webkit-slider-runnable-track {
+        height: 4px;
+        background: var(--line);
+      }
+      input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        width: 10px;
+        height: 16px;
+        margin-top: -6px;
+        background: var(--ink);
+        border: 0;
+      }
+      input[type="range"]::-moz-range-track {
+        height: 4px;
+        background: var(--line);
+      }
+      input[type="range"]::-moz-range-progress {
+        height: 4px;
+        background: var(--ink);
+      }
+      input[type="range"]::-moz-range-thumb {
+        width: 10px;
+        height: 16px;
+        background: var(--ink);
+        border: 0;
+        border-radius: 0;
+      }
+      .md p {
+        margin: 4px 0;
+      }
+      .md ul {
+        margin: 4px 0 8px 20px;
+      }
+      .md h4 {
+        margin-top: 14px;
+      }
+      .presence {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
+        color: var(--muted);
+        margin-left: 6px;
+      }
+      .presence::before {
+        content: "";
+        width: 9px;
+        height: 9px;
+        background: var(--muted);
+      }
+      .presence.online::before {
+        background: #3ba55d;
+      }
+      .presence.idle::before {
+        background: #faa81a;
+      }
+      .presence.dnd::before {
+        background: #ed4245;
+      }
+      #activity {
+        margin-top: 10px;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+      }
+      .act {
+        display: flex;
+        gap: 12px;
+        border: 2px solid var(--line);
+        background: var(--soft);
+        padding: 10px;
+      }
+      .act-art {
+        width: 72px;
+        height: 72px;
+        flex: none;
+        object-fit: cover;
+        border: 2px solid var(--line);
+        background: var(--win);
+      }
+      .act-info {
+        min-width: 0;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        font-size: 13px;
+        line-height: 1.4;
+      }
+      .act-info small {
+        color: var(--muted);
+      }
+      .act-info b {
+        font: 400 19px var(--pixel);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .act-time {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: auto;
+        font-family: var(--pixel);
+        font-size: 15px;
+      }
+      .act-bar {
+        flex: 1;
+        height: 4px;
+        background: var(--line);
+      }
+      .act-bar i {
+        display: block;
+        height: 100%;
+        width: 0;
+        background: var(--ink);
+      }
+      #project {
+        left: max(16px, calc(50% - 380px));
+        top: 5%;
+        width: min(760px, calc(100% - 32px));
+        max-height: 90%;
+      }
+
+      h3 {
+        font: 400 30px/1.2 var(--pixel);
+        margin-bottom: 4px;
+      }
+      h4 {
+        font: 400 21px var(--pixel);
+        margin: 6px 0 8px;
+        color: var(--muted);
+      }
+      .me {
+        display: flex;
+        gap: 16px;
+        align-items: center;
+      }
+      .me h3 {
+        font-size: 27px;
+      }
+      .hire {
+        margin-top: 14px;
+      }
+      .avatar {
+        width: 100px;
+        height: 100px;
+        flex: none;
+        border: 3px dotted var(--line);
+        outline: 2px solid var(--line);
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+        color: var(--muted);
+      }
+      .avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .avatar svg {
+        width: 60px;
+        height: 60px;
+      }
+      .muted {
+        color: var(--muted);
+      }
+      .chain {
+        height: 10px;
+        margin: 16px 0;
+        background: var(--line);
+        -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='10'%3E%3Cpath fill='none' stroke='black' stroke-width='2' d='M2 1h9v8H2zM9 5h11'/%3E%3C/svg%3E")
+          repeat-x;
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='10'%3E%3Cpath fill='none' stroke='black' stroke-width='2' d='M2 1h9v8H2zM9 5h11'/%3E%3C/svg%3E")
+          repeat-x;
+      }
+      .tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        list-style: none;
+        margin: 8px 0;
+      }
+      .tags li {
+        border: 1px solid var(--line);
+        background: var(--soft);
+        padding: 0 8px;
+        font-size: 13px;
+      }
+
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        text-align: left;
+        text-decoration: none;
+        background: var(--soft);
+        border: 2px solid var(--line);
+        padding: 8px 12px;
+        margin-bottom: 8px;
+        font-family: var(--pixel);
+        font-size: 19px;
+      }
+      .row:hover {
+        border-color: var(--ink);
+      }
+      .row small {
+        margin-left: auto;
+        color: var(--muted);
+        font: 13px var(--body);
+        overflow-wrap: anywhere;
+      }
+
+      .filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 18px;
+      }
+      .btn {
+        font-family: var(--pixel);
+        font-size: 18px;
+        border: 2px solid var(--line);
+        background: var(--win);
+        padding: 4px 14px;
+        text-decoration: none;
+        display: inline-block;
+      }
+      .btn:hover {
+        border-color: var(--ink);
+      }
+      .btn[aria-pressed="true"] {
+        background: var(--ink);
+        border-color: var(--ink);
+        color: var(--win);
+      }
+      .grid {
+        display: grid;
+        gap: 18px;
+        grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      }
+      .card {
+        display: flex;
+        flex-direction: column;
+        text-align: left;
+        border: 2px solid var(--line);
+        background: var(--win);
+      }
+      .card:hover {
+        border-color: var(--ink);
+        box-shadow: 5px 5px 0 var(--shadow);
+      }
+      .thumb {
+        aspect-ratio: 16/9;
+        display: grid;
+        place-items: center;
+        background: var(--soft);
+        border-bottom: 2px solid var(--line);
+        color: var(--strong);
+        overflow: hidden;
+        width: 100%;
+      }
+      .thumb > svg {
+        width: 38%;
+        height: 62%;
+      }
+      .thumb img,
+      .thumb video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .card .info {
+        padding: 12px 14px;
+      }
+      .card strong {
+        font: 400 24px var(--pixel);
+        display: block;
+      }
+      .status {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      #projectBody .thumb {
+        border: 2px solid var(--line);
+        margin: 0 auto 16px;
+        width: min(100%, calc(48vh * 16 / 9));
+      }
+      #projectBody ul.points {
+        margin: 10px 0 10px 20px;
+      }
+      .thumb iframe {
+        width: 100%;
+        height: 100%;
+        border: 0;
+      }
+      .clip {
+        margin: 0 0 16px;
+      }
+      .clip .thumb {
+        margin-bottom: 6px;
+      }
+
+      .taskbar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px;
+        border-bottom: 2px solid var(--strong);
+        background: var(--bar-a);
+        font-family: var(--pixel);
+        font-size: 18px;
+        position: relative;
+        z-index: 1000;
+      }
+      .task {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        border: 2px solid var(--line);
+        background: var(--win);
+        padding: 3px 12px;
+        min-width: 0;
+      }
+      .task svg {
+        width: 16px;
+        height: 16px;
+        flex: none;
+      }
+      .task.active {
+        background: var(--bar-a);
+        border-color: var(--strong);
+      }
+      .tasks {
+        display: flex;
+        gap: 8px;
+        flex: 1;
+        min-width: 0;
+        overflow-x: auto;
+      }
+      .tasks .task {
+        min-width: 130px;
+        white-space: nowrap;
+      }
+      .tray {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border: 2px solid var(--line);
+        background: var(--win);
+        padding: 3px 10px;
+        white-space: nowrap;
+      }
+      .start {
+        position: absolute;
+        top: 100%;
+        left: 6px;
+        margin-top: 4px;
+        background: var(--win);
+        border: 2px solid var(--strong);
+        box-shadow: 5px 5px 0 var(--shadow);
+        min-width: 190px;
+        z-index: 999;
+        padding: 5px;
+      }
+      .start[hidden] {
+        display: none;
+      }
+      .start button {
+        display: block;
+        width: 100%;
+        text-align: left;
+        padding: 5px 10px;
+      }
+      .start button:hover {
+        background: var(--soft);
+      }
+
+      @media (max-width: 900px) {
+        .frame {
+          height: auto;
+          min-height: 0;
+        }
+        .desktop {
+          overflow: visible;
+          padding: 12px;
+          display: flex;
+          flex-direction: column;
+          gap: 18px;
+        }
+        .icons {
+          position: static;
+          width: auto;
+          flex-direction: row;
+          justify-content: space-around;
+        }
+        .icon[data-open="settings"] {
+          margin-top: 0;
+        }
+        .win {
+          position: static !important;
+          width: auto !important;
+          height: auto !important;
+          max-height: none !important;
+        }
+        #about {
+          order: 1;
+        }
+        #works {
+          order: 2;
+        }
+        #links {
+          order: 3;
+        }
+        .doc,
+        #music {
+          order: 4;
+        }
+        #settings {
+          order: 5;
+        }
+        #project:not(.closed):not(.min) {
+          position: fixed !important;
+          inset: 12px !important;
+          z-index: 900 !important;
+        }
+        .bar {
+          cursor: default;
+          touch-action: auto;
+        }
+        .taskbar {
+          position: sticky;
+          top: 0;
+        }
+        .tasks .task {
+          min-width: 0;
+        }
+        .tasks .task span {
+          display: none;
+        }
+        .grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="frame">
+      <header class="taskbar">
+        <div class="start" id="startMenu" hidden></div>
+        <button class="task" id="startBtn" aria-expanded="false">
+          ★ start
+        </button>
+        <div class="tasks" id="tasks"></div>
+        <div class="tray">
+          <button
+            id="quickTheme"
+            aria-label="Switch between white and dark theme"
+          >
+            ◐
+          </button>
+        </div>
+      </header>
+      <main class="desktop" id="desktop">
+        <nav class="icons" id="icons" aria-label="Desktop icons"></nav>
+
+        <section class="win" id="about" data-title="bio.md" data-icon="star">
+          <div class="body" id="aboutBody"></div>
+        </section>
+
+        <section class="win" id="works" data-title="works" data-icon="folder">
+          <div class="body">
+            <div class="filters" id="filters"></div>
+            <div class="grid" id="grid"></div>
+          </div>
+        </section>
+
+        <section class="win" id="links" data-title="links" data-icon="chain">
+          <div class="body" id="linksBody"></div>
+        </section>
+
+        <section
+          class="win closed"
+          id="music"
+          data-title="music"
+          data-icon="note"
+        >
+          <div class="body" id="musicBody"></div>
+        </section>
+
+        <section
+          class="win closed"
+          id="settings"
+          data-title="settings"
+          data-icon="sliders"
+        >
+          <div class="body">
+            <h4>theme</h4>
+            <div class="filters" id="themes">
+              <button class="btn" data-theme-choice="light">white</button>
+              <button class="btn" data-theme-choice="dark">dark</button>
+              <button class="btn" data-theme-choice="system">system</button>
+            </div>
+          </div>
+        </section>
+
+        <section
+          class="win closed"
+          id="project"
+          data-title="project"
+          data-icon="folder"
+        >
+          <div class="body" id="projectBody"></div>
+        </section>
+      </main>
+    </div>
+    <div id="ytPlayer"></div>
+    <script>
+      const SITE = {
+        discordId: "535406786379776010",
+        name: "yourname",
+        greeting: "hey, welcome ★",
+        role: "Programmer",
+        avatar: "",
+        openFor: "open for Roblox work",
+        currently: "doing nothing procrastination!!!!!!",
+        links: [
+          {
+            label: "Discord",
+            value: "message me",
+            url: "https://discord.com/users/535406786379776010",
+          },
+          {
+            label: "Roblox",
+            value: "cr1zed",
+            url: "https://www.roblox.com/users/665424657/profile",
+          },
+          {
+            label: "GitHub",
+            value: "cr1zed",
+            url: "https://github.com/cr1zedev",
+          },
+        ],
+        songs: ["https://music.youtube.com/watch?v=mSxWluQkMuY", "https://music.youtube.com/watch?v=1HxoSeM4VK4&si=rY188lI2SYF2kMaB&drli=1"],
+        docs: [
+          {
+            id: "working-with-me",
+            title: "working-with-me.md",
+            body: `
+# working with me
+I specialize in full-stack Roblox development, with a focus on gameplay systems, backend architecture and optimization.
+## what I'm interested in
+- Projects maintained with the Rojo file system
+- Solo or small team environment
+- Projects with existing technical documentation
+- Teams that value code quality
+- Well-scoped projects with clear requirements
+- Fair payment
+## what I'd love to work on
+- Building gameplay systems and UI
+- Designing scalable backend and performance solutions
+- Writing type-safe code
+## before reaching out
+Please make sure to send:
+- A clear description of what you want built
+- Reference games or examples, if applicable
+- Game access or a code showcase (if working with existing systems)
+- Your expected timeline
+## note
+I work best on greenfield projects or well-maintained existing codebases.
+I'm especially interested in backend and optimization work, but I'm open to full-stack and front-end projects.
+Not interested in debugging or refactoring a poorly written codebase.`,
+          },
+          {
+            id: "my-skills",
+            title: "my-skills.md",
+            body: `
+`,
+          },
+          {
+            id: "pricing",
+            title: "pricing.md",
+            body: `
+# pricing
+Make sure you've read **working-with-me.md** before reaching out.
+## starting price
+$50 USD minimum
+$25 USD/hr used as a pricing guide
+## payment methods
+- PayPal (preferred)
+- Robux
+## pricing structure
+Project-based and negotiated per task. Pricing depends on:
+- Complexity and scope
+- Deadline urgency
+- Codebase quality (if working with existing code)
+## pricing examples
+**Tower defense game: $1,750 USD**
+General framework for a tower defense game
+**Combat system: $300 USD**
+With lag compensation and client prediction: $600 USD total
+## payment terms
+- 50% upfront payment required for new clients
+- Milestone-based for larger projects
+## percentage deals
+I only accept a percentage if:
+- The game is near release and I believe in the project
+- The team has proven developers
+- I know and trust you personally
+## revisions
+- Minor tweaks included
+- Major changes or scope change = additional payment`,
+          },
+          {
+            id: "status",
+            title: "status.md",
+            body: `
+# current status
+## short term
+**open**
+## long term
+**open**`,
+          },
+        ],
+        categories: ["backend", "frontend", "full-stack", "tools"],
+        projects: [
+          {
+            title: "Command bar",
+            type: "frontend",
+            status: "done",
+            art: "brush",
+            media: "https://www.youtube.com/watch?v=ga6yLGQn1Ys",
+            summary: "A command-bar panel UI: maykha3v on x",
+            points: [],
+            tech: ["Figma", "Vide", "Luau", "Ripple"],
+            videos: [],
+          },
+          {
+            title: "3d ocean",
+            type: "frontend",
+            status: "done",
+            art: "",
+            media: "https://youtu.be/OW_qU69dZ0c",
+            summary: "this was hard to optimize ngl, no shaders gg",
+            points: [],
+            tech: ["Luau"],
+            videos: [],
+          },
+
+          {
+            title: "old combat system",
+            type: "full-stack",
+            status: "done",
+            art: "",
+            media: "https://youtu.be/uz_BEw3jOS4",
+            summary: "a old combat system",
+            points: [],
+            tech: ["Luau", "WCS", "Charm", "Github"],
+            videos: [],
+          },
+        ],
+      };
+      const ART = {
+        person: [
+          "....####....",
+          "...#....#...",
+          "...#....#...",
+          "...#....#...",
+          "....####....",
+          "............",
+          "..########..",
+          ".#........#.",
+          "#..........#",
+          "#..........#",
+          "############",
+        ],
+        folder: [
+          "............",
+          ".#####......",
+          "#.....#.....",
+          "############",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "#..........#",
+          "############",
+        ],
+        doc: [
+          "######..",
+          "#....##.",
+          "#.....#.",
+          "#.###.#.",
+          "#.....#.",
+          "#.####..",
+          "#.....#.",
+          "#.###.#.",
+          "#.....#.",
+          "#######.",
+        ],
+        note: [
+          "....########",
+          "....########",
+          "....#......#",
+          "....#......#",
+          "....#......#",
+          "....#......#",
+          "..###....###",
+          ".####...####",
+          ".####...####",
+          "..##.....##.",
+        ],
+        star: [
+          "......#......",
+          ".....#.#.....",
+          ".....#.#.....",
+          "#####...#####",
+          ".#.........#.",
+          "..#.......#..",
+          "...#.....#...",
+          "..#...#...#..",
+          ".#..##.##..#.",
+          ".###.....###.",
+        ],
+        chain: [
+          ".####..####.",
+          "#..........#",
+          "#..........#",
+          "#..######..#",
+          "#..........#",
+          "#..........#",
+          ".####..####.",
+        ],
+        sliders: [
+          "..#...#...#..",
+          "..#...#...#..",
+          "..#..###..#..",
+          ".###..#...#..",
+          "..#...#...#..",
+          "..#...#..###.",
+          "..#...#...#..",
+          "..#...#...#..",
+        ],
+        tower: [
+          "#####...........",
+          "....#...##......",
+          "....#...##......",
+          "....#..####.....",
+          "....#...........",
+          "....#########...",
+          "............#...",
+          "..##........#...",
+          "..##........#...",
+          ".####.......####",
+        ],
+        brush: [
+          "............###.",
+          "..........####..",
+          ".......#####....",
+          "................",
+          "..##########....",
+          "....########....",
+          "................",
+          ".......####.....",
+          "....####...##...",
+          "..###.......##..",
+        ],
+        cursor: [
+          "#.........",
+          "##........",
+          "#.#.......",
+          "#..#......",
+          "#...#.....",
+          "#....#....",
+          "#.....#...",
+          "#..####...",
+          "#.#..#....",
+          "##...#....",
+          "......#...",
+        ],
+      };
+      function px(name) {
+        const rows = ART[name] || ART.folder,
+          w = Math.max(...rows.map((r) => r.length));
+        let rects = "";
+        rows.forEach((row, y) =>
+          [...row].forEach((c, x) => {
+            if (c === "#")
+              rects += `<rect x="${x}" y="${y}" width="1.02" height="1.02"/>`;
+          }),
+        );
+        return `<svg class="px" viewBox="0 0 ${w} ${rows.length}" aria-hidden="true">${rects}</svg>`;
+      }
+
+      const $ = (s) => document.querySelector(s);
+      const esc = (s) =>
+        String(s).replace(
+          /[&<>"]/g,
+          (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c],
+        );
+      function md(text) {
+        const inline = (line) =>
+          esc(line)
+            .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
+            .replace(/\*(.+?)\*/g, "<i>$1</i>");
+        let html = "",
+          inList = false;
+        for (const line of text
+          .trim()
+          .split("\n")
+          .map((l) => l.trim())) {
+          const isItem = line.startsWith("- ");
+          if (inList && !isItem) html += "</ul>";
+          if (isItem && !inList) html += "<ul>";
+          inList = isItem;
+          if (isItem) html += `<li>${inline(line.slice(2))}</li>`;
+          else if (line.startsWith("## "))
+            html += `<h4>${inline(line.slice(3))}</h4>`;
+          else if (line.startsWith("# "))
+            html += `<h3>${inline(line.slice(2))}</h3>`;
+          else if (line) html += `<p>${inline(line)}</p>`;
+        }
+        return html + (inList ? "</ul>" : "");
+      }
+      $("#settings").insertAdjacentHTML(
+        "beforebegin",
+        SITE.docs
+          .map(
+            (d, i) =>
+              `<section class="win closed doc" id="${d.id}" data-title="${d.title}" data-icon="doc"
+     style="left:calc(50% - 270px + ${i * 28}px);top:calc(5% + ${i * 28}px);width:min(540px,calc(100% - 32px));max-height:85%">
+     <div class="body md">${md(d.body)}</div></section>`,
+          )
+          .join(""),
+      );
+      const wins = [...document.querySelectorAll(".win")];
+      const isPhone = () => matchMedia("(max-width:900px)").matches;
+      let z = 10;
+      document.title = SITE.name + " | portfolio";
+
+      wins.forEach((w) => {
+        w.setAttribute("aria-label", w.dataset.title);
+        w.insertAdjacentHTML(
+          "afterbegin",
+          `<header class="bar">${px(w.dataset.icon)}<h2>${w.dataset.title}</h2>
+     <button class="ctl" data-act="close" aria-label="Close">×</button></header>`,
+        );
+      });
+
+      $("#aboutBody").innerHTML = `
+  <div class="me">
+    <div class="avatar">${SITE.avatar ? `<img src="${SITE.avatar}" alt="">` : px("person")}</div>
+    <div><h3>${SITE.greeting}</h3><p><b id="name">${SITE.name}</b><span class="presence" id="presence" hidden></span></p><p class="muted">${SITE.role}</p></div>
+  </div>
+  ${SITE.openFor ? `<p class="hire"><a class="btn" href="https://discord.com/users/${SITE.discordId}" target="_blank" rel="noopener">${SITE.openFor} ★</a></p>` : ""}
+  <div class="chain"></div>
+  <h4>currently</h4><p>${SITE.currently}</p>
+  <div id="activity" hidden></div>`;
+
+      const VERBS = {
+        0: "playing",
+        1: "streaming",
+        2: "listening to",
+        3: "watching",
+        5: "competing in",
+      };
+      let avatarSrc = "",
+        shownActivities = [];
+
+      function activityArt(a) {
+        const img = a.assets && a.assets.large_image;
+        if (!img) return "";
+        if (img.startsWith("mp:"))
+          return "https://media.discordapp.net/" + img.slice(3);
+        if (img.startsWith("spotify:"))
+          return "https://i.scdn.co/image/" + img.slice(8);
+
+        return `https://cdn.discordapp.com/app-assets/${a.application_id}/${img}.png`;
+      }
+
+      function showActivity(activities) {
+        shownActivities = activities.filter((a) => a.type !== 4);
+        const box = $("#activity");
+        box.hidden = !shownActivities.length;
+        box.innerHTML = shownActivities
+          .map((a, i) => {
+            const art = activityArt(a),
+              t = a.timestamps || {};
+            const time = t.start
+              ? `<div class="act-time"><span data-now="${i}"></span>${t.end ? `<div class="act-bar"><i data-bar="${i}"></i></div><span>${clock(t.end - t.start)}</span>` : "elapsed"}</div>`
+              : "";
+            return `<div class="act">
+      ${art ? `<img class="act-art" src="${esc(art)}" alt="">` : ""}
+      <div class="act-info">
+        <small>${VERBS[a.type] || "playing"} ${esc(a.name)}</small>
+        ${a.details ? `<b>${esc(a.details)}</b>` : ""}
+        ${a.state ? `<span>${esc(a.state)}</span>` : ""}
+        ${time}
+      </div>
+    </div>`;
+          })
+          .join("");
+        tickActivity();
+      }
+
+      function clock(ms) {
+        const sec = Math.max(0, Math.floor(ms / 1000));
+        const mmss =
+          String(Math.floor(sec / 60) % 60).padStart(2, "0") +
+          ":" +
+          String(sec % 60).padStart(2, "0");
+        return sec >= 3600 ? Math.floor(sec / 3600) + ":" + mmss : mmss;
+      }
+
+      function tickActivity() {
+        const now = Date.now();
+        shownActivities.forEach((a, i) => {
+          const t = a.timestamps;
+          if (!t || !t.start) return;
+
+          $(`[data-now="${i}"]`).textContent = clock(
+            Math.min(now, t.end || now) - t.start,
+          );
+          if (t.end)
+            $(`[data-bar="${i}"]`).style.width =
+              Math.min(100, ((now - t.start) / (t.end - t.start)) * 100) + "%";
+        });
+      }
+
+      async function loadDiscord() {
+        if (!SITE.discordId) return;
+
+        try {
+          const res = await fetch(
+            `https://api.lanyard.rest/v1/users/${SITE.discordId}`,
+          );
+          const json = await res.json();
+          if (!json.success) return;
+
+          const {
+            discord_user: u,
+            discord_status: status,
+            activities,
+          } = json.data;
+          const name = u.global_name || u.display_name || u.username;
+          $("#name").textContent = name;
+          document.title = name + " | portfolio";
+
+          const presence = $("#presence");
+          presence.hidden = false;
+          presence.className = "presence " + status;
+          presence.textContent = status === "dnd" ? "do not disturb" : status;
+
+          const src =
+            u.avatar &&
+            `https://cdn.discordapp.com/avatars/${u.id}/${u.avatar}.${u.avatar.startsWith("a_") ? "gif" : "png"}?size=256`;
+          if (!SITE.avatar && src && src !== avatarSrc) {
+            avatarSrc = src;
+            const img = new Image();
+            img.alt = "";
+            img.onload = () => $(".avatar").replaceChildren(img);
+            img.src = src;
+          }
+
+          const handle = document.querySelector(
+            '#linksBody a[href*="discord.com/users/"] small',
+          );
+          if (handle) handle.textContent = "@" + u.username;
+          showActivity(activities);
+        } catch (e) {}
+      }
+
+      $("#linksBody").innerHTML = SITE.links
+        .filter((l) => l.url || l.copy)
+        .map((l) => {
+          const inner = `${l.label}<small>${l.value}</small>`;
+          return l.url
+            ? `<a class="row" href="${l.url}" target="_blank" rel="noopener">${inner}</a>`
+            : `<button class="row" data-copy="${l.copy || ""}">${inner}</button>`;
+        })
+        .join("");
+      document.querySelectorAll("[data-copy]").forEach(
+        (b) =>
+          (b.onclick = async () => {
+            const small = b.querySelector("small"),
+              old = small.textContent;
+            if (!b.dataset.copy) return;
+            try {
+              await navigator.clipboard.writeText(b.dataset.copy);
+              small.textContent = "copied";
+            } catch (e) {
+              small.textContent = b.dataset.copy;
+            }
+            setTimeout(() => (small.textContent = old), 1500);
+          }),
+      );
+
+      const VIDEO_ATTRS = {
+        card: 'muted loop preload="metadata"',
+        hero: "muted loop controls autoplay",
+        clip: 'controls preload="metadata"',
+      };
+      const youtubeId = (src) =>
+        (src.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/)([\w-]{11})/) ||
+          [])[1];
+      function media(src, title, mode) {
+        const yt = youtubeId(src);
+        if (yt && mode === "card")
+          return `<img src="https://i.ytimg.com/vi/${yt}/hq720.jpg" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/${yt}/mqdefault.jpg'" alt="${esc(title)}">`;
+        if (yt)
+          return `<iframe src="https://www.youtube-nocookie.com/embed/${yt}?rel=0&playsinline=1&iv_load_policy=3" title="${esc(title)}" allow="fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
+        if (/\.(mp4|webm)$/i.test(src))
+          return `<video src="${src}" playsinline ${VIDEO_ATTRS[mode]}></video>`;
+
+        return `<img src="${src}" alt="${esc(title)}">`;
+      }
+      function showWorks(type) {
+        const shown = SITE.projects
+          .map((p, i) =>
+            type !== "all" && p.type !== type
+              ? ""
+              : `
+    <button class="card" data-i="${i}">
+      <span class="thumb">${p.media ? media(p.media, p.title, "card") : px(p.art)}</span>
+      <span class="info"><strong>${p.title}</strong><span class="status">${p.status}</span><br>${p.summary}</span>
+    </button>`,
+          )
+          .join("");
+        $("#grid").innerHTML = shown || `<p class="muted">nothing here yet</p>`;
+        document
+          .querySelectorAll("#filters .btn")
+          .forEach((b) =>
+            b.setAttribute("aria-pressed", b.dataset.type === type),
+          );
+        watchVideos();
+      }
+
+      const stillPlease = matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+      const viewer = new IntersectionObserver(
+        (entries) =>
+          entries.forEach(({ target, isIntersecting }) => {
+            if (isIntersecting && !stillPlease) target.play().catch(() => {});
+            else target.pause();
+          }),
+        { threshold: 0.25 },
+      );
+      function watchVideos() {
+        viewer.disconnect();
+        document.querySelectorAll("#grid video").forEach((v) => {
+          v.muted = true;
+          viewer.observe(v);
+        });
+      }
+      $("#filters").innerHTML = ["all", ...SITE.categories]
+        .map((t) => `<button class="btn" data-type="${t}">${t}</button>`)
+        .join("");
+      $("#filters").onclick = (e) => {
+        if (e.target.dataset.type) showWorks(e.target.dataset.type);
+      };
+      $("#grid").onclick = (e) => {
+        const card = e.target.closest(".card");
+        if (!card) return;
+        const p = SITE.projects[card.dataset.i];
+        $("#project h2").textContent = p.title;
+        $("#projectBody").innerHTML = `
+    <div class="thumb">${p.media ? media(p.media, p.title, "hero") : px(p.art)}</div>
+    <h3>${p.title}</h3><p class="muted">${p.status}</p><p>${p.summary}</p>
+    <ul class="points">${p.points.map((x) => `<li>${x}</li>`).join("")}</ul>
+    <ul class="tags">${p.tech.map((x) => `<li>${x}</li>`).join("")}</ul>
+    ${
+      p.videos.length
+        ? `<h4>videos</h4>${p.videos
+            .map(
+              (v) => `
+      <figure class="clip"><div class="thumb">${media(v.src, v.caption, "clip")}</div><figcaption class="muted">${esc(v.caption)}</figcaption></figure>`,
+            )
+            .join("")}`
+        : ""
+    }`;
+        openWin("project");
+      };
+
+      const songs = SITE.songs.map((url) => ({
+        url,
+        id: youtubeId(url),
+        title: "",
+        artist: "",
+        length: 0,
+        blocked: false,
+      }));
+      let player = null,
+        current = -1,
+        wanted = -1,
+        isPlaying = false,
+        probing = 0,
+        seeking = false,
+        volume = 50;
+
+      function drawSongs() {
+        $("#songs").innerHTML = songs
+          .map((song, i) => {
+            const on = i === current;
+            const icon = song.blocked ? "↗" : on && isPlaying ? "❚❚" : "▶";
+            return `<div class="song ${on ? "on" : ""}" data-song="${i}">
+      <button class="cover" aria-label="${song.blocked ? "Open" : "Play"} ${esc(song.title)}"><img src="https://i.ytimg.com/vi/${song.id}/mqdefault.jpg" alt=""><span class="play">${icon}</span></button>
+      <span class="meta"><b>${esc(song.title || "loading…")}</b><small>${esc(song.artist)}</small></span>
+      <span class="len">${song.length ? clock(song.length * 1000) : ""}</span>
+      ${on && song.length ? `<input class="seek" type="range" min="0" max="${Math.floor(song.length)}" step="1" value="0" aria-label="Seek">` : ""}
+    </div>`;
+          })
+          .join("");
+        tickSong();
+      }
+
+      function tickSong() {
+        const song = songs[current];
+        if (!song || !player) return;
+
+        const seek = $(".song.on .seek");
+        const at = seeking && seek ? +seek.value : player.getCurrentTime() || 0;
+        $(".song.on .len").textContent =
+          clock(at * 1000) + " / " + clock(song.length * 1000);
+        if (seek && !seeking) seek.value = at;
+      }
+
+      function startPlayer() {
+        if (window.YT || !songs.length) return;
+
+        window.onYouTubeIframeAPIReady = () => {
+          new YT.Player("ytPlayer", {
+            width: 200,
+            height: 200,
+            playerVars: { playsinline: 1 },
+            events: {
+              onReady: (e) => {
+                player = e.target;
+                player.setVolume(volume);
+                wanted >= 0 ? pressSong(wanted) : probeNext();
+              },
+              onStateChange: songState,
+              onError: songError,
+            },
+          });
+        };
+        document.head.append(
+          Object.assign(document.createElement("script"), {
+            src: "https://www.youtube.com/iframe_api",
+          }),
+        );
+      }
+
+      function probeNext() {
+        if (current < 0 && probing < songs.length)
+          player.cueVideoById(songs[probing].id);
+      }
+
+      function songState(e) {
+        if (current < 0) {
+          if (e.data !== YT.PlayerState.CUED) return;
+
+          songs[probing++].length = player.getDuration();
+          drawSongs();
+          probeNext();
+          return;
+        }
+
+        if (e.data === YT.PlayerState.ENDED) return playNext();
+
+        isPlaying = e.data === YT.PlayerState.PLAYING;
+        if (isPlaying) songs[current].length = player.getDuration();
+        drawSongs();
+      }
+
+      function songError() {
+        if (current < 0) {
+          songs[probing++].blocked = true;
+          drawSongs();
+          probeNext();
+          return;
+        }
+
+        songs[current].blocked = true;
+        current = -1;
+        isPlaying = false;
+        drawSongs();
+      }
+
+      function pressSong(i) {
+        const song = songs[i];
+        if (song.blocked) return window.open(song.url, "_blank", "noopener");
+        if (!player) {
+          wanted = i;
+          startPlayer();
+          return;
+        }
+
+        probing = songs.length;
+        if (i === current)
+          return isPlaying ? player.pauseVideo() : player.playVideo();
+
+        current = i;
+        player.loadVideoById(song.id);
+        drawSongs();
+      }
+
+      function playNext() {
+        const next = songs.findIndex((song, i) => i > current && !song.blocked);
+        if (next >= 0) return pressSong(next);
+
+        current = -1;
+        isPlaying = false;
+        drawSongs();
+      }
+
+      $("#musicBody").innerHTML =
+        `<div class="music-head"><h4>on repeat lately</h4>
+  <label class="vol">vol <input id="volume" type="range" min="0" max="100" value="${volume}" aria-label="Volume"></label></div>
+  <div id="songs"></div>`;
+      $("#volume").oninput = (e) => {
+        volume = +e.target.value;
+        if (player) player.setVolume(volume);
+      };
+      $("#songs").onclick = (e) => {
+        const row = e.target.closest("[data-song]");
+        if (row && !e.target.classList.contains("seek"))
+          pressSong(+row.dataset.song);
+      };
+      $("#songs").oninput = (e) => {
+        if (!e.target.classList.contains("seek")) return;
+
+        seeking = true;
+        tickSong();
+      };
+      $("#songs").onchange = (e) => {
+        if (!e.target.classList.contains("seek")) return;
+
+        player.seekTo(+e.target.value, true);
+        seeking = false;
+      };
+      drawSongs();
+      songs.forEach(async (song) => {
+        try {
+          const res = await fetch(
+            `https://www.youtube.com/oembed?format=json&url=${encodeURIComponent("https://www.youtube.com/watch?v=" + song.id)}`,
+          );
+          const info = await res.json();
+          song.title = info.title;
+          song.artist = info.author_name.replace(/ - Topic$/, "");
+        } catch (e) {
+          song.title = "open song";
+        }
+        drawSongs();
+      });
+      setInterval(tickSong, 1000);
+
+      function silence(w) {
+        w.querySelectorAll("video").forEach((v) => v.pause());
+        w.querySelectorAll("iframe").forEach((f) => (f.src = f.src));
+        if (w.id === "music" && player) player.pauseVideo();
+      }
+      function focusWin(w) {
+        wins.forEach((o) => o.classList.toggle("focus", o === w));
+        if (w) w.style.zIndex = ++z;
+        drawTasks();
+      }
+      function openWin(id) {
+        const w = document.getElementById(id);
+        w.classList.remove("closed", "min");
+        focusWin(w);
+        if (id === "music") startPlayer();
+        if (isPhone() && id !== "project") w.scrollIntoView({ block: "start" });
+      }
+      function drawTasks() {
+        $("#tasks").innerHTML = wins
+          .filter((w) => !w.classList.contains("closed"))
+          .map(
+            (w) =>
+              `<button class="task ${w.classList.contains("focus") && !w.classList.contains("min") ? "active" : ""}" data-win="${w.id}" aria-label="${w.dataset.title}">
+       ${px(w.dataset.icon)}<span>${w.querySelector("h2").textContent}</span></button>`,
+          )
+          .join("");
+      }
+      $("#tasks").onclick = (e) => {
+        const t = e.target.closest("[data-win]");
+        if (!t) return;
+        const w = document.getElementById(t.dataset.win);
+        if (
+          !isPhone() &&
+          w.classList.contains("focus") &&
+          !w.classList.contains("min")
+        ) {
+          w.classList.add("min");
+          drawTasks();
+        } else openWin(w.id);
+      };
+      wins.forEach((w) => {
+        w.addEventListener("pointerdown", (e) => {
+          if (!e.target.closest(".ctl")) focusWin(w);
+        });
+        const bar = w.querySelector(".bar");
+        bar.addEventListener("click", (e) => {
+          const act = e.target.dataset.act;
+          if (!act) return;
+          w.classList.add("closed");
+          silence(w);
+          drawTasks();
+        });
+        bar.addEventListener("pointerdown", (e) => {
+          if (isPhone() || e.target.closest(".ctl")) return;
+          const d = $("#desktop"),
+            box = {
+              l: w.offsetLeft,
+              t: w.offsetTop,
+              w: w.offsetWidth,
+              h: w.offsetHeight,
+            };
+          Object.assign(w.style, {
+            left: box.l + "px",
+            top: box.t + "px",
+            width: box.w + "px",
+            height: box.h + "px",
+            right: "auto",
+            bottom: "auto",
+          });
+          const sx = e.clientX,
+            sy = e.clientY;
+          const clamp = (v, max) => Math.min(Math.max(v, 0), Math.max(max, 0));
+          bar.setPointerCapture(e.pointerId);
+          bar.onpointermove = (m) => {
+            w.style.left =
+              clamp(box.l + m.clientX - sx, d.clientWidth - 80) + "px";
+            w.style.top =
+              clamp(box.t + m.clientY - sy, d.clientHeight - 36) + "px";
+          };
+          bar.onpointerup = bar.onpointercancel = () =>
+            (bar.onpointermove = null);
+        });
+      });
+
+      const APPS = [
+        ["about", "bio.md", "star"],
+        ["works", "works", "folder"],
+        ["links", "links", "chain"],
+        ...SITE.docs.map((d) => [d.id, d.title, "doc"]),
+        ["music", "music", "note"],
+        ["settings", "settings", "sliders"],
+      ];
+      $("#icons").innerHTML = APPS.map(
+        ([id, label, icon]) =>
+          `<button class="icon" data-open="${id}">${px(icon)}<span>${label}</span></button>`,
+      ).join("");
+      $("#startMenu").innerHTML = APPS.map(
+        ([id, label]) => `<button data-open="${id}">${label}</button>`,
+      ).join("");
+      const setStart = (on) => {
+        $("#startMenu").hidden = !on;
+        $("#startBtn").setAttribute("aria-expanded", on);
+      };
+      $("#startBtn").onclick = (e) => {
+        e.stopPropagation();
+        setStart($("#startMenu").hidden);
+      };
+      document.addEventListener("click", (e) => {
+        const o = e.target.closest("[data-open]");
+        if (o) openWin(o.dataset.open);
+        setStart(false);
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key !== "Escape") return;
+        setStart(false);
+        $("#project").classList.add("closed");
+        silence($("#project"));
+        drawTasks();
+      });
+
+      const systemDark = matchMedia("(prefers-color-scheme: dark)");
+      let choice = "system";
+      try {
+        choice = localStorage.getItem("theme") || "system";
+      } catch (e) {}
+      function setTheme(c) {
+        choice = c;
+        document.documentElement.dataset.theme =
+          c === "system" ? (systemDark.matches ? "dark" : "light") : c;
+        try {
+          localStorage.setItem("theme", c);
+        } catch (e) {}
+        document
+          .querySelectorAll("[data-theme-choice]")
+          .forEach((b) =>
+            b.setAttribute("aria-pressed", b.dataset.themeChoice === c),
+          );
+      }
+      $("#themes").onclick = (e) => {
+        if (e.target.dataset.themeChoice)
+          setTheme(e.target.dataset.themeChoice);
+      };
+      $("#quickTheme").onclick = () =>
+        setTheme(
+          document.documentElement.dataset.theme === "dark" ? "light" : "dark",
+        );
+      systemDark.addEventListener("change", () => {
+        if (choice === "system") setTheme("system");
+      });
+
+      setTheme(choice);
+      showWorks("all");
+      focusWin($("#works"));
+      loadDiscord();
+      setInterval(loadDiscord, 30000);
+      setInterval(tickActivity, 1000);
+    </script>
+  </body>
+</html>
