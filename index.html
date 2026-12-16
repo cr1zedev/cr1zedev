@@ -6,15 +6,19 @@
     <title>portfolio</title>
     <script>
       (function () {
-        var t = "system";
+        var t = "light";
         try {
-          t = localStorage.getItem("theme") || "system";
+          t = localStorage.getItem("theme") || "light";
         } catch (e) {}
         if (t === "system")
           t = matchMedia("(prefers-color-scheme: dark)").matches
             ? "dark"
             : "light";
         document.documentElement.dataset.theme = t;
+        try {
+          var i = localStorage.getItem("intensity");
+          if (i) document.documentElement.style.setProperty("--intensity", i + "%");
+        } catch (e) {}
       })();
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -25,38 +29,55 @@
     <style>
       :root {
         color-scheme: light;
-        --page: #ececf0;
-        --desk: #f8f8fa;
-        --win: #ffffff;
-        --soft: #f3f3f6;
-        --line: #b9b9c6;
-        --strong: #8d8d9d;
-        --ink: #25252d;
-        --muted: #6b6b78;
-        --bar-a: #dedee6;
-        --bar-b: #f1f1f5;
+        --cherry: #961b51;
+        --intensity: 50%;
+        --page-base: #ececf0;
+        --desk-base: #f8f8fa;
+        --win-base: #ffffff;
+        --soft-base: #f3f3f6;
+        --line-base: #b9b9c6;
+        --strong-base: #8d8d9d;
+        --ink-base: #25252d;
+        --muted-base: #6b6b78;
+        --bar-a-base: #dedee6;
+        --bar-b-base: #f1f1f5;
         --shadow: rgba(60, 60, 90, 0.13);
         --pixel: "VT323", ui-monospace, monospace;
         --body: "M PLUS Rounded 1c", system-ui, sans-serif;
       }
       :root[data-theme="dark"] {
         color-scheme: dark;
-        --page: #0e0e11;
-        --desk: #17171b;
-        --win: #202026;
-        --soft: #2a2a32;
-        --line: #4a4a57;
-        --strong: #72727f;
-        --ink: #ececf2;
-        --muted: #a3a3b0;
-        --bar-a: #383843;
-        --bar-b: #2b2b34;
+        --page-base: #0e0e11;
+        --desk-base: #17171b;
+        --win-base: #202026;
+        --soft-base: #2a2a32;
+        --line-base: #4a4a57;
+        --strong-base: #72727f;
+        --ink-base: #ececf2;
+        --muted-base: #a3a3b0;
+        --bar-a-base: #383843;
+        --bar-b-base: #2b2b34;
         --shadow: rgba(0, 0, 0, 0.45);
+      }
+      :root {
+        --page: color-mix(in srgb, var(--cherry) calc(var(--intensity) * 0.45), var(--page-base));
+        --desk: color-mix(in srgb, var(--cherry) calc(var(--intensity) * 0.45), var(--desk-base));
+        --win: color-mix(in srgb, var(--cherry) calc(var(--intensity) * 0.45), var(--win-base));
+        --soft: color-mix(in srgb, var(--cherry) calc(var(--intensity) * 0.45), var(--soft-base));
+        --bar-a: color-mix(in srgb, var(--cherry) calc(var(--intensity) * 0.45), var(--bar-a-base));
+        --bar-b: color-mix(in srgb, var(--cherry) calc(var(--intensity) * 0.45), var(--bar-b-base));
+        --line: color-mix(in srgb, var(--cherry) calc(var(--intensity) * 0.7), var(--line-base));
+        --strong: color-mix(in srgb, var(--cherry) var(--intensity), var(--strong-base));
+        --ink: color-mix(in srgb, var(--cherry) calc(var(--intensity) * 0.15), var(--ink-base));
+        --muted: color-mix(in srgb, var(--cherry) calc(var(--intensity) * 0.15), var(--muted-base));
+        --accent: color-mix(in srgb, var(--cherry) var(--intensity), var(--ink-base));
       }
       * {
         box-sizing: border-box;
         margin: 0;
         padding: 0;
+        scrollbar-width: thin;
+        scrollbar-color: var(--line) var(--soft);
       }
       body {
         background: var(--page);
@@ -115,7 +136,7 @@
         gap: 6px;
         font-family: var(--pixel);
         font-size: 18px;
-        color: var(--muted);
+        color: var(--accent);
       }
       .icon svg {
         width: 40px;
@@ -242,11 +263,70 @@
         top: 22%;
         width: 340px;
       }
+      #intensity {
+        width: 100%;
+      }
       #music {
         left: calc(50% - 190px);
         top: 20%;
         width: 380px;
         max-height: 70%;
+      }
+      .wallpaper {
+        position: absolute;
+        right: 0;
+        bottom: 24px;
+        width: 352px;
+        pointer-events: none;
+      }
+      .wallpaper svg {
+        display: block;
+        width: 100%;
+        height: auto;
+        shape-rendering: crispEdges;
+      }
+      .wp-b {
+        fill: var(--strong);
+      }
+      .wp-w {
+        fill: color-mix(in srgb, var(--cherry) 10%, #fff);
+      }
+      .wp-y {
+        fill: #f2c14e;
+      }
+      .wp-l {
+        fill: #6f9a5b;
+      }
+      .wp-s {
+        fill: color-mix(in srgb, #6f9a5b 60%, var(--strong));
+      }
+      .wp-c {
+        fill: var(--cherry);
+      }
+      .desktop.festive::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: var(--line);
+        -webkit-mask-image: var(--pattern);
+        mask-image: var(--pattern);
+        opacity: 0.6;
+        pointer-events: none;
+      }
+      .festive .wallpaper {
+        display: none;
+      }
+      .wp-h {
+        fill: color-mix(in srgb, var(--cherry) 25%, #fff);
+      }
+      .snap {
+        position: absolute;
+        z-index: 100000;
+        border: 2px dashed var(--strong);
+        pointer-events: none;
+      }
+      .snap[hidden] {
+        display: none;
       }
       #ytPlayer {
         position: fixed;
@@ -271,11 +351,11 @@
         cursor: pointer;
       }
       .song:hover {
-        border-color: var(--ink);
+        border-color: var(--accent);
       }
       .song.on {
         background: var(--bar-a);
-        border-color: var(--ink);
+        border-color: var(--accent);
       }
       .cover {
         position: relative;
@@ -362,7 +442,7 @@
         width: 10px;
         height: 16px;
         margin-top: -6px;
-        background: var(--ink);
+        background: var(--accent);
         border: 0;
       }
       input[type="range"]::-moz-range-track {
@@ -371,12 +451,12 @@
       }
       input[type="range"]::-moz-range-progress {
         height: 4px;
-        background: var(--ink);
+        background: var(--accent);
       }
       input[type="range"]::-moz-range-thumb {
         width: 10px;
         height: 16px;
-        background: var(--ink);
+        background: var(--accent);
         border: 0;
         border-radius: 0;
       }
@@ -388,6 +468,11 @@
       }
       .md h4 {
         margin-top: 14px;
+      }
+      .md img {
+        display: block;
+        max-width: 100%;
+        margin: 8px 0;
       }
       .presence {
         display: inline-flex;
@@ -467,7 +552,7 @@
         display: block;
         height: 100%;
         width: 0;
-        background: var(--ink);
+        background: var(--accent);
       }
       #project {
         left: max(16px, calc(50% - 380px));
@@ -557,7 +642,7 @@
         font-size: 19px;
       }
       .row:hover {
-        border-color: var(--ink);
+        border-color: var(--accent);
       }
       .row small {
         margin-left: auto;
@@ -582,11 +667,11 @@
         display: inline-block;
       }
       .btn:hover {
-        border-color: var(--ink);
+        border-color: var(--accent);
       }
       .btn[aria-pressed="true"] {
-        background: var(--ink);
-        border-color: var(--ink);
+        background: var(--accent);
+        border-color: var(--accent);
         color: var(--win);
       }
       .grid {
@@ -602,7 +687,7 @@
         background: var(--win);
       }
       .card:hover {
-        border-color: var(--ink);
+        border-color: var(--accent);
         box-shadow: 5px 5px 0 var(--shadow);
       }
       .thumb {
@@ -731,27 +816,44 @@
         background: var(--soft);
       }
 
+      @media (min-width: 901px) {
+        body {
+          padding: 24px;
+        }
+        .frame {
+          max-width: 1600px;
+          height: calc(100vh - 48px);
+          height: calc(100dvh - 48px);
+          margin: 0 auto;
+          padding: 8px;
+          background: var(--win);
+          border: 2px solid var(--strong);
+          box-shadow:
+            inset 0 0 0 6px var(--win),
+            inset 0 0 0 8px var(--strong),
+            10px 10px 0 var(--shadow);
+        }
+      }
       @media (max-width: 900px) {
         .frame {
           min-height: 0;
         }
         .desktop {
+          display: flex;
           overflow-y: auto;
           padding: 12px;
         }
         .icons {
-          position: static;
-          width: auto;
-          display: grid;
-          grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
-          align-items: start;
-          gap: 14px 6px;
+          position: relative;
+          inset: auto;
+          flex: none;
+          gap: 10px;
         }
         .icon span {
           overflow-wrap: anywhere;
         }
-        .icon[data-open="settings"] {
-          margin-top: 0;
+        .wallpaper {
+          width: 220px;
         }
         .win {
           position: absolute !important;
@@ -768,11 +870,36 @@
           cursor: default;
           touch-action: auto;
         }
+        .taskbar {
+          order: 1;
+          border-bottom: 0;
+          border-top: 2px solid var(--strong);
+        }
+        .start {
+          top: auto;
+          bottom: 100%;
+          margin: 0 0 4px;
+        }
+        .task,
+        .tray {
+          min-height: 40px;
+        }
         .tasks .task {
+          flex: none;
           min-width: 0;
+          max-width: 150px;
         }
         .tasks .task span {
-          display: none;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+        .ctl {
+          width: 44px;
+          height: 36px;
+          font-size: 22px;
+        }
+        .tasks {
+          scrollbar-width: none;
         }
         .grid {
           grid-template-columns: 1fr;
@@ -798,7 +925,9 @@
         </div>
       </header>
       <main class="desktop" id="desktop">
+        <div class="wallpaper" id="wallpaper" aria-hidden="true"></div>
         <nav class="icons" id="icons" aria-label="Desktop icons"></nav>
+        <div class="snap" id="snap" hidden></div>
 
         <section class="win" id="about" data-title="bio.md" data-icon="star">
           <div class="body" id="aboutBody"></div>
@@ -847,6 +976,14 @@
               <button class="btn" data-theme-choice="dark">dark</button>
               <button class="btn" data-theme-choice="system">system</button>
             </div>
+            <h4>cherry intensity <span id="intensityValue"></span></h4>
+            <input
+              type="range"
+              id="intensity"
+              min="0"
+              max="100"
+              aria-label="Cherry intensity"
+            />
           </div>
         </section>
 
@@ -868,13 +1005,18 @@
         greeting: "hey, welcome ★",
         role: "Programmer",
         avatar: "",
-        openFor: "open for Roblox work",
+        openFor: "open for work",
         currently: "doing nothing procrastination!!!!!!",
         links: [
           {
             label: "Discord",
             value: "message me",
             url: "https://discord.com/users/535406786379776010",
+          },
+            {
+            label: "Discord Portfolio Server",
+            value: "for fun",
+            url: "https://discord.gg/xXdjAD7YXs",
           },
           {
             label: "Roblox",
@@ -921,7 +1063,19 @@ Not interested in debugging or refactoring a poorly written codebase.`,
             id: "my-skills",
             title: "my-skills.md",
             body: `
-`,
+I'm mostly into back-end engineering & optimizations, because it's always fun to design a system that is easy to scale and performant, but I'm open to front-end too!
+
+I always use visual studio code in my projects (and you should if you're a programmer), because it's just so good, it has luau-lsp, linter (selene), package management (wally, pesde), amazing customization, and it's easier to work in multi-place games
+
+I mostly don't use OOP in my projects because of its known problems: it's harder to maintain in the long term and has terrible performance compared to data-oriented-design
+I use ECS instead of OOP, ECS is just easier to work with once you get used to it, the memory difference is also huge:
+![server memory usage after migrating from OOP to jecs](media/oop-vs-ecs.png)
+
+But ECS only matters a lot if you're working with thousands of entities, where ECS wins due to cache hits (cpu is in love with data-oriented-design), while OOP is still fine with a small number of entities
+
+Libraries that I use: charm & charm-sync for state management (works well for both UI and data replication), jecs (ECS), planck, an agnostic scheduler for ECS, jabby for debugging jecs, vide & ripple & ui-labs for UI
+
+I'm capable of building almost any system, but currently I can't make systems that rely on heavy physics, such as vehicle systems`,
           },
           {
             id: "pricing",
@@ -1033,28 +1187,28 @@ I only accept a percentage if:
           "############",
         ],
         doc: [
-          "######..",
-          "#....##.",
-          "#.....#.",
-          "#.###.#.",
-          "#.....#.",
-          "#.####..",
-          "#.....#.",
-          "#.###.#.",
-          "#.....#.",
-          "#######.",
+          "######.",
+          "#....##",
+          "#.....#",
+          "#.###.#",
+          "#.....#",
+          "#.####.",
+          "#.....#",
+          "#.###.#",
+          "#.....#",
+          "#######",
         ],
         note: [
-          "....########",
-          "....########",
-          "....#......#",
-          "....#......#",
-          "....#......#",
-          "....#......#",
-          "..###....###",
-          ".####...####",
-          ".####...####",
-          "..##.....##.",
+          "...########",
+          "...########",
+          "...#......#",
+          "...#......#",
+          "...#......#",
+          "...#......#",
+          ".###....###",
+          "####...####",
+          "####...####",
+          ".##.....##.",
         ],
         star: [
           "......#......",
@@ -1144,6 +1298,95 @@ I only accept a percentage if:
           /[&<>"]/g,
           (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c],
         );
+      const CHERRY_BRANCH = [
+        ".............................w.w............",
+        "............................wwwww...........",
+        ".............................wyw............",
+        "..............w.w...........wwwww........bbb",
+        ".............wwwww...........w.wb...bbbbbbbb",
+        "..............wyw..............bbbbbbbbbb...",
+        ".............wwwww.........bbbbbbbbb.w.w....",
+        "..............w.w.......bbbbbbb.....wwwww...",
+        ".................b..bbbbbbb..........wyw....",
+        "......w.w........bbbbbbb............wwwww...",
+        ".....wwwww....bbbbbb.................w.w....",
+        "......wywbbbbbbbb....ss.....................",
+        ".w...wwwww..bb..lll.s.s..lll................",
+        "wyw...w.w........llls..slll.................",
+        ".w.................s...s....................",
+        "..................s....s....................",
+        "..................s.....s...................",
+        ".................s......s...................",
+        ".................s......s...................",
+        "...............ccc.......s..................",
+        "..............cchcc.....ccc.................",
+        "..............chccc....cchcc................",
+        "..............ccccc....chccc................",
+        "...............ccc.....ccccc................",
+        "........................ccc.................",
+      ];
+      const FESTIVE_TILE = [
+        "..............................",
+        "......#.......................",
+        ".....###.................#....",
+        "....#####.....................",
+        ".....###......................",
+        "....#####.....................",
+        "......#.......................",
+        "..............................",
+        "..............................",
+        "......................#.......",
+        "..............................",
+        "..............................",
+        "...............#..............",
+        "..............................",
+        "..............................",
+        "......................#.......",
+        ".....................###......",
+        "....................#####.....",
+        ".#...................###......",
+        "....................#####.....",
+        "......................#.......",
+        "..............................",
+        "..............................",
+        "..........#...................",
+        "..............................",
+        "..............................",
+        "...........................#..",
+        ".........#....................",
+        "........###...................",
+        ".......#####..................",
+      ];
+      if (new Date().getMonth() === 11) {
+        let rects = "";
+        FESTIVE_TILE.forEach((row, y) =>
+          [...row].forEach((c, x) => {
+            if (c === "#") rects += `<rect x="${x}" y="${y}" width="1" height="1"/>`;
+          }),
+        );
+        const tile = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 30" width="90" height="90" shape-rendering="crispEdges">${rects}</svg>`;
+        $("#desktop").classList.add("festive");
+        $("#desktop").style.setProperty(
+          "--pattern",
+          `url("data:image/svg+xml,${encodeURIComponent(tile)}")`,
+        );
+      }
+
+      const WALLPAPER = CHERRY_BRANCH;
+      const wallpaperPaths = {};
+      WALLPAPER.forEach((row, y) =>
+        [...row].forEach((c, x) => {
+          if (c !== ".")
+            wallpaperPaths[c] = (wallpaperPaths[c] || "") + `M${x} ${y}h1v1h-1z`;
+        }),
+      );
+      $("#wallpaper").innerHTML =
+        `<svg viewBox="0 0 ${WALLPAPER[0].length} ${WALLPAPER.length}">` +
+        Object.entries(wallpaperPaths)
+          .map(([c, d]) => `<path class="wp-${c}" d="${d}"/>`)
+          .join("") +
+        "</svg>";
+
       function md(text) {
         const inline = (line) =>
           esc(line)
@@ -1156,10 +1399,13 @@ I only accept a percentage if:
           .split("\n")
           .map((l) => l.trim())) {
           const isItem = line.startsWith("- ");
+          const image = line.match(/^!\[(.*)\]\((.+)\)$/);
           if (inList && !isItem) html += "</ul>";
           if (isItem && !inList) html += "<ul>";
           inList = isItem;
           if (isItem) html += `<li>${inline(line.slice(2))}</li>`;
+          else if (image)
+            html += `<img src="${esc(image[2])}" alt="${esc(image[1])}">`;
           else if (line.startsWith("## "))
             html += `<h4>${inline(line.slice(3))}</h4>`;
           else if (line.startsWith("# "))
@@ -1180,6 +1426,7 @@ I only accept a percentage if:
           .join(""),
       );
       const wins = [...document.querySelectorAll(".win")];
+      const defaultStyles = new Map(wins.map((w) => [w, w.style.cssText]));
       const isPhone = () => matchMedia("(max-width:900px)").matches;
       let z = 10;
       document.title = SITE.name + " | portfolio";
@@ -1196,7 +1443,7 @@ I only accept a percentage if:
       $("#aboutBody").innerHTML = `
   <div class="me">
     <div class="avatar">${SITE.avatar ? `<img src="${SITE.avatar}" alt="">` : px("person")}</div>
-    <div><h3>${SITE.greeting}</h3><p><b id="name">${SITE.name}</b><span class="presence" id="presence" hidden></span></p><p class="muted">${SITE.role}</p></div>
+    <div><h3>${SITE.greeting}</h3><p><b class="name">${SITE.name}</b><span class="presence" hidden></span></p><p class="muted">${SITE.role}</p></div>
   </div>
   ${SITE.openFor ? `<p class="hire"><a class="btn" href="https://discord.com/users/${SITE.discordId}" target="_blank" rel="noopener">${SITE.openFor} ★</a></p>` : ""}
   <div class="chain"></div>
@@ -1289,13 +1536,14 @@ I only accept a percentage if:
             activities,
           } = json.data;
           const name = u.global_name || u.display_name || u.username;
-          $("#name").textContent = name;
+          document.querySelectorAll(".name").forEach((n) => (n.textContent = name));
           document.title = name + " | portfolio";
 
-          const presence = $("#presence");
-          presence.hidden = false;
-          presence.className = "presence " + status;
-          presence.textContent = status === "dnd" ? "do not disturb" : status;
+          document.querySelectorAll(".presence").forEach((presence) => {
+            presence.hidden = false;
+            presence.className = "presence " + status;
+            presence.textContent = status === "dnd" ? "do not disturb" : status;
+          });
 
           const src =
             u.avatar &&
@@ -1615,14 +1863,33 @@ I only accept a percentage if:
         const w = document.getElementById(id);
         w.classList.remove("closed", "min");
         focusWin(w);
+        if (isPhone() && !history.state?.win) history.pushState({ win: true }, "");
         if (id === "music") startPlayer();
       }
       function closeWin(w) {
         w.classList.add("closed");
+        w.style.cssText = defaultStyles.get(w);
         silence(w);
         if (isPhone() && w.id === "project") focusWin($("#works"));
         drawTasks();
+        if (isPhone() && history.state?.win && !$(".win.focus:not(.closed)")) {
+          skipPop = true;
+          history.back();
+        }
       }
+      let skipPop = false;
+      addEventListener("popstate", () => {
+        if (skipPop) {
+          skipPop = false;
+          return;
+        }
+
+        const shown = $(".win.focus:not(.closed):not(.min)");
+        if (!isPhone() || !shown) return;
+
+        closeWin(shown);
+        if ($(".win.focus:not(.closed)")) history.pushState({ win: true }, "");
+      });
       function drawTasks() {
         $("#tasks").innerHTML = wins
           .filter((w) => !w.classList.contains("closed"))
@@ -1632,6 +1899,8 @@ I only accept a percentage if:
        ${px(w.dataset.icon)}<span>${w.querySelector("h2").textContent}</span></button>`,
           )
           .join("");
+        if (isPhone())
+          $("#tasks .active")?.scrollIntoView({ block: "nearest", inline: "nearest" });
       }
       $("#tasks").onclick = (e) => {
         const t = e.target.closest("[data-win]");
@@ -1642,6 +1911,18 @@ I only accept a percentage if:
           drawTasks();
         } else openWin(w.id);
       };
+      const snap = $("#snap");
+      function showSnap(edge) {
+        const d = $("#desktop"),
+          half = d.clientWidth / 2;
+        Object.assign(snap.style, {
+          left: (edge === "right" ? half : 0) + "px",
+          top: "0px",
+          width: (edge === "top" ? d.clientWidth : half) + "px",
+          height: d.clientHeight + "px",
+        });
+        snap.hidden = false;
+      }
       wins.forEach((w) => {
         w.addEventListener("pointerdown", (e) => {
           if (!e.target.closest(".ctl")) focusWin(w);
@@ -1655,6 +1936,7 @@ I only accept a percentage if:
         });
         bar.addEventListener("pointerdown", (e) => {
           if (isPhone() || e.target.closest(".ctl")) return;
+
           const d = $("#desktop"),
             box = {
               l: w.offsetLeft,
@@ -1672,16 +1954,49 @@ I only accept a percentage if:
           });
           const sx = e.clientX,
             sy = e.clientY;
-          const clamp = (v, max) => Math.min(Math.max(v, 0), Math.max(max, 0));
+          const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
+          let edge = null,
+            snapTimer = 0;
           bar.setPointerCapture(e.pointerId);
           bar.onpointermove = (m) => {
-            w.style.left =
-              clamp(box.l + m.clientX - sx, d.clientWidth - 80) + "px";
+            const minLeft = -box.w / 2,
+              maxLeft = d.clientWidth - box.w / 2;
+            const left = clamp(box.l + m.clientX - sx, minLeft, maxLeft);
+            w.style.left = left + "px";
             w.style.top =
-              clamp(box.t + m.clientY - sy, d.clientHeight - 36) + "px";
+              clamp(box.t + m.clientY - sy, 0, d.clientHeight - box.h / 2) +
+              "px";
+
+            const r = d.getBoundingClientRect();
+            const next =
+              left === minLeft
+                ? "left"
+                : left === maxLeft
+                  ? "right"
+                  : m.clientY <= r.top + 4
+                    ? "top"
+                    : null;
+            if (next === edge) return;
+
+            edge = next;
+            clearTimeout(snapTimer);
+            snap.hidden = true;
+            if (edge) snapTimer = setTimeout(() => showSnap(edge), 500);
           };
-          bar.onpointerup = bar.onpointercancel = () =>
-            (bar.onpointermove = null);
+          bar.onpointerup = bar.onpointercancel = () => {
+            bar.onpointermove = null;
+            clearTimeout(snapTimer);
+            if (snap.hidden) return;
+
+            snap.hidden = true;
+            Object.assign(w.style, {
+              left: snap.style.left,
+              top: snap.style.top,
+              width: snap.style.width,
+              height: snap.style.height,
+              maxHeight: "none",
+            });
+          };
         });
       });
 
@@ -1720,9 +2035,9 @@ I only accept a percentage if:
       });
 
       const systemDark = matchMedia("(prefers-color-scheme: dark)");
-      let choice = "system";
+      let choice = "light";
       try {
-        choice = localStorage.getItem("theme") || "system";
+        choice = localStorage.getItem("theme") || "light";
       } catch (e) {}
       function setTheme(c) {
         choice = c;
@@ -1749,8 +2064,25 @@ I only accept a percentage if:
         if (choice === "system") setTheme("system");
       });
 
+      const intensity = $("#intensity");
+      function setIntensity(i) {
+        intensity.value = i;
+        $("#intensityValue").textContent = i + "%";
+        document.documentElement.style.setProperty("--intensity", i + "%");
+        try {
+          localStorage.setItem("intensity", i);
+        } catch (e) {}
+      }
+      intensity.oninput = () => setIntensity(intensity.value);
+      try {
+        setIntensity(localStorage.getItem("intensity") || 50);
+      } catch (e) {
+        setIntensity(50);
+      }
+
       setTheme(choice);
       showWorks("all");
+      if (isPhone()) $("#about").classList.add("closed");
       focusWin($("#about"));
       loadDiscord();
       setInterval(loadDiscord, 30000);
