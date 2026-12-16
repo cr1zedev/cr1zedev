@@ -823,14 +823,24 @@
           <div class="body" id="aboutBody"></div>
         </section>
 
-        <section class="win" id="works" data-title="works" data-icon="folder">
+        <section
+          class="win closed"
+          id="works"
+          data-title="works"
+          data-icon="folder"
+        >
           <div class="body">
             <div class="filters" id="filters"></div>
             <div class="grid" id="grid"></div>
           </div>
         </section>
 
-        <section class="win" id="links" data-title="links" data-icon="chain">
+        <section
+          class="win closed"
+          id="links"
+          data-title="links"
+          data-icon="chain"
+        >
           <div class="body" id="linksBody"></div>
         </section>
 
@@ -1762,7 +1772,7 @@ I only accept a percentage if:
 
       setTheme(choice);
       showWorks("all");
-      focusWin($("#works"));
+      focusWin($("#about"));
       loadDiscord();
       setInterval(loadDiscord, 30000);
       setInterval(tickActivity, 1000);
