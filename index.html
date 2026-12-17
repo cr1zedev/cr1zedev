@@ -1133,7 +1133,24 @@ I only accept a percentage if:
             summary: "A command-bar panel UI: maykha3v on x",
             points: [],
             tech: ["Figma", "Vide", "Luau", "Ripple"],
-            videos: [],
+            videos: [
+              { src: "https://www.youtube.com/watch?v=ga6yLGQn1Ys", caption: "benchmark with" },
+              { src: "https://www.youtube.com/watch?v=ga6yLGQn1Ys", caption: "" },
+            ],
+          },
+
+           {
+            title: "Tower defense",
+            type: "full-stack",
+            status: "done",
+            art: "",
+            media: "https://www.youtube.com/watch?v=vrcixngfKMI",
+            summary: "A small tower defense example game + highly optimized (proofs below in benchmarks)",
+            points: ['highly optimized enemy movement (+100 fps at 2k enemies) ', 'optimized unit range detection',"optimized netcode", "passive system"],
+            tech: ["Luau", "Jecs", "Charm", "Planck", "Jabby", "Vide", "Ripple", "Conch"],
+            videos: [
+              { src: "https://youtu.be/w7Dpp5_OtvA?si=RBJvQ94sMlqYTn5D", caption: "benchmarked enemy movement & recv & unit range detection" }
+            ],
           },
           {
             title: "3d ocean",
@@ -1668,7 +1685,7 @@ I only accept a percentage if:
         ? `<h4>videos</h4>${p.videos
             .map(
               (v) => `
-      <figure class="clip"><div class="thumb">${media(v.src, v.caption, "clip")}</div><figcaption class="muted">${esc(v.caption)}</figcaption></figure>`,
+      <figure class="clip"><div class="thumb">${media(v.src, v.caption, "clip")}</div><figcaption>${esc(v.caption)}</figcaption></figure>`,
             )
             .join("")}`
         : ""
